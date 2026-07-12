@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Línea | Arquitectura &amp; Interiorismo</title>
+
+<!-- ============================================================
+     TIPOGRAFÍAS
+     - Space Grotesk: fuente de titulares, geométrica y precisa,
+       coherente con el concepto de "plano técnico" del diseño.
+     - Inter: fuente de texto, muy legible en pantallas pequeñas.
+============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   1. VARIABLES GLOBALES (Design Tokens)
+   ============================================================ */
+:root{
+  /* Paleta: blanco / negro / azul, tal como pide el cliente */
+  --color-white:      #ffffff;
+  --color-off-white:  #f5f7fb;   /* fondo de secciones alternas */
+  --color-black:      #0a0e14;   /* negro cálido, no puro */
+  --color-ink:        #10151f;   /* texto principal */
+  --color-blue-900:   #0b2559;   /* azul oscuro (footer, acentos fuertes) */
+  --color-blue-700:   #1d4ed8;   /* azul principal (marca) */
+  --color-blue-500:   #3b82f6;   /* azul de hover / links */
+  --color-blue-100:   #e6edfd;   /* azul muy claro (fondos suaves) */
+  --color-line:       #e2e6ee;   /* líneas / bordes sutiles */
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+
+  --shadow-sm: 0 2px 10px rgba(10,14,20,0.06);
+  --shadow-md: 0 10px 30px rgba(10,14,20,0.10);
+  --shadow-lg: 0 25px 60px rgba(10,14,20,0.16);
+
+  --container: 1160px;
+  --transition: 0.35s cubic-bezier(.22,1,.36,1);
+}
+
+/* ============================================================
+   2. RESET BÁSICO
+   ============================================================ */
+*, *::before, *::after{ box-sizing: border-box; margin:0; padding:0; }
+html{ scroll-behavior: smooth; }
+body{
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-white);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img{ max-width:100%; display:block; }
+a{ text-decoration:none; color:inherit; }
+ul{ list-style:none; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+h1,h2,h3,h4{ font-family: var(--font-display); line-height:1.15; letter-spacing:-0.01em; }
+
+/* Respeta la preferencia de "reducir movimiento" del usuario */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+
+/* Foco visible para navegación por teclado (accesibilidad) */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.container{
+  width:100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section{ padding: 110px 0; position:relative; }
+.section-alt{ background: var(--color-off-white); }
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight:600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-blue-700);
+  margin-bottom: 18px;
+}
+.eyebrow::before{
+  content:"";
+  width: 22px;
+  height: 2px;
+  background: var(--color-blue-700);
+  display:inline-block;
+}
+
+.section-title{
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight:700;
+  color: var(--color-black);
+  margin-bottom: 18px;
+}
+.section-desc{
+  max-width: 620px;
+  color:#4b5567;
+  font-size: 16.5px;
+}
+
+/* Botón principal reutilizable */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding: 15px 30px;
+  border-radius: var(--radius-sm);
+  font-weight:600;
+  font-size:15px;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+  white-space:nowrap;
+}
+.btn-primary{
+  background: var(--color-blue-700);
+  color: var(--color-white);
+  box-shadow: var(--shadow-md);
+}
+.btn-primary:hover{
+  background: var(--color-blue-500);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+.btn-dark{
+  background: var(--color-black);
+  color: var(--color-white);
+}
+.btn-dark:hover{ background: var(--color-blue-900); transform: translateY(-3px); }
+.btn-outline{
+  background: transparent;
+  color: var(--color-black);
+  border: 1.5px solid var(--color-line);
+}
+.btn-outline:hover{ border-color: var(--color-blue-700); color: var(--color-blue-700); }
+
+/* Animación de aparición al hacer scroll (activada por JS via IntersectionObserver) */
+.reveal{
+  opacity:0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
+}
+.reveal.is-visible{ opacity:1; transform:none; }
+
+/* ============================================================
+   3. BARRA DE NAVEGACIÓN FIJA
+   ============================================================ */
+.navbar{
+  position: fixed;
+  top:0; left:0; right:0;
+  z-index: 1000;
+  padding: 20px 0;
+  transition: background var(--transition), padding var(--transition), box-shadow var(--transition);
+}
+.navbar.scrolled{
+  padding: 12px 0;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-sm);
+}
+.navbar .container{ display:flex; align-items:center; justify-content:space-between; }
+
+.logo{
+  display:flex; align-items:center; gap:10px;
+  font-family: var(--font-display);
+  font-weight:700;
+  font-size: 20px;
+  color: var(--color-black);
+}
+.logo .logo-mark{
+  width:34px; height:34px;
+  border-radius: 9px;
+  background: var(--color-blue-700);
+  position:relative;
+  flex-shrink:0;
+}
+.logo .logo-mark::before, .logo .logo-mark::after{
+  content:"";
+  position:absolute;
+  background: var(--color-white);
+}
+.logo .logo-mark::before{ width:14px; height:2px; top:12px; left:10px; }
+.logo .logo-mark::after{ width:2px; height:14px; top:10px; left:16px; }
+
+.nav-links{ display:flex; align-items:center; gap:38px; }
+.nav-links a{
+  font-size:14.5px;
+  font-weight:500;
+  color: var(--color-ink);
+  position:relative;
+  padding: 4px 0;
+}
+.nav-links a::after{
+  content:"";
+  position:absolute; left:0; bottom:0;
+  width:0; height:2px;
+  background: var(--color-blue-700);
+  transition: width var(--transition);
+}
+.nav-links a:hover::after{ width:100%; }
+
+.nav-cta{ display:flex; align-items:center; gap:18px; }
+.nav-cta .btn{ padding:11px 22px; font-size:14px; }
+
+/* Botón hamburguesa (solo visible en móvil) */
+.nav-toggle{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  width:26px;
+  z-index:1100;
+}
+.nav-toggle span{
+  height:2px; width:100%;
+  background: var(--color-black);
+  transition: transform var(--transition), opacity var(--transition);
+}
+.nav-toggle.active span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+.nav-toggle.active span:nth-child(2){ opacity:0; }
+.nav-toggle.active span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
+
+/* ============================================================
+   4. HERO
+   Elemento distintivo: una retícula tipo "plano arquitectónico"
+   con líneas azules y esquinas tipo blueprint, que conecta el
+   concepto (estudio de arquitectura) con la paleta pedida.
+   ============================================================ */
+.hero{
+  min-height: 100vh;
+  display:flex;
+  align-items:center;
+  position:relative;
+  padding-top: 110px;
+  background: var(--color-white);
+  overflow:hidden;
+}
+
+/* Retícula de fondo tipo plano técnico */
+.hero-grid{
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 65% at 65% 40%, black 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 65% 40%, black 20%, transparent 75%);
+  animation: gridDrift 26s linear infinite;
+}
+@keyframes gridDrift{
+  0%{ background-position: 0 0, 0 0; }
+  100%{ background-position: 56px 56px, 56px 56px; }
+}
+
+/* Marco tipo "esquinas de plano" flotando en el hero */
+.blueprint-frame{
+  position:absolute;
+  top: 130px; right: 6%;
+  width: 320px; height: 380px;
+  border: 1.5px solid var(--color-blue-700);
+  border-radius: var(--radius-md);
+  opacity: 0.35;
+  animation: floatSlow 7s ease-in-out infinite;
+}
+.blueprint-frame::before, .blueprint-frame::after{
+  content:"";
+  position:absolute;
+  width:14px; height:14px;
+  border: 2px solid var(--color-blue-700);
+}
+.blueprint-frame::before{ top:-2px; left:-2px; border-right:none; border-bottom:none; }
+.blueprint-frame::after{ bottom:-2px; right:-2px; border-left:none; border-top:none; }
+@keyframes floatSlow{
+  0%, 100%{ transform: translateY(0); }
+  50%{ transform: translateY(-18px); }
+}
+
+.hero .container{
+  position:relative; z-index:2;
+  display:grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 40px;
+  align-items:center;
+}
+
+.hero-tag{
+  display:inline-flex; align-items:center; gap:10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
+  font-size: 13px; font-weight:600;
+  margin-bottom: 26px;
+}
+.hero-tag .dot{
+  width:7px; height:7px; border-radius:50%;
+  background: var(--color-blue-700);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{ box-shadow: 0 0 0 0 rgba(29,78,216,0.4); }
+  50%{ box-shadow: 0 0 0 6px rgba(29,78,216,0); }
+}
+
+.hero h1{
+  font-size: clamp(38px, 5.4vw, 64px);
+  font-weight:700;
+  color: var(--color-black);
+  margin-bottom: 22px;
+}
+.hero h1 span{ color: var(--color-blue-700); }
+
+.hero p{
+  font-size: 17.5px;
+  color: #4b5567;
+  max-width: 520px;
+  margin-bottom: 36px;
+}
+
+.hero-actions{ display:flex; flex-wrap:wrap; gap:16px; margin-bottom: 46px; }
+
+.hero-stats{
+  display:flex; gap: 36px;
+  padding-top: 30px;
+  border-top: 1px solid var(--color-line);
+  max-width: 520px;
+}
+.hero-stats .stat-num{
+  font-family: var(--font-display);
+  font-size: 26px; font-weight:700;
+  color: var(--color-black);
+}
+.hero-stats .stat-label{ font-size:13px; color:#6b7280; }
+
+/* Tarjeta visual del hero (lado derecho) */
+.hero-visual{
+  position:relative;
+  border-radius: var(--radius-lg);
+  overflow:hidden;
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 4/5;
+}
+.hero-visual img{ width:100%; height:100%; object-fit:cover; }
+.hero-visual::after{
+  content:"";
+  position:absolute; inset:0;
+  background: linear-gradient(200deg, rgba(11,37,89,0.05), rgba(10,14,20,0.55));
+}
+.hero-badge{
+  position:absolute; bottom: 22px; left:22px; right:22px;
+  z-index:2;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display:flex; align-items:center; gap:14px;
+  box-shadow: var(--shadow-md);
+}
+.hero-badge .badge-icon{
+  width:42px; height:42px; border-radius:10px;
+  background: var(--color-blue-700);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.hero-badge strong{ display:block; font-size:14px; }
+.hero-badge span{ font-size:12.5px; color:#6b7280; }
+
+/* ============================================================
+   5. SOBRE NOSOTROS
+   ============================================================ */
+.about .container{
+  display:grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 64px;
+  align-items:center;
+}
+.about-visual{
+  position:relative;
+  border-radius: var(--radius-lg);
+  overflow:hidden;
+  box-shadow: var(--shadow-md);
+}
+.about-visual img{ aspect-ratio: 1/1; object-fit:cover; }
+.about-years{
+  position:absolute; bottom:-1px; right:-1px;
+  background: var(--color-black);
+  color:var(--color-white);
+  padding: 22px 26px;
+  border-top-left-radius: var(--radius-lg);
+  text-align:center;
+}
+.about-years .num{ font-family:var(--font-display); font-size:34px; font-weight:700; }
+.about-years .txt{ font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:#9fb2e0; }
+
+.about-list{ margin-top: 26px; display:flex; flex-direction:column; gap:16px; }
+.about-list li{ display:flex; gap:14px; align-items:flex-start; font-size:15px; color:#374151; }
+.about-list .check{
+  width:22px; height:22px; border-radius:50%;
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:2px;
+}
+
+/* ============================================================
+   6. SERVICIOS
+   ============================================================ */
+.services-grid{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 54px;
+}
+.service-card{
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: 38px 30px;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  position:relative;
+  overflow:hidden;
+}
+.service-card::before{
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:4px;
+  background: var(--color-blue-700);
+  transform: scaleX(0);
+  transform-origin:left;
+  transition: transform var(--transition);
+}
+.service-card:hover{
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
+}
+.service-card:hover::before{ transform: scaleX(1); }
+
+.service-icon{
+  width:56px; height:56px;
+  border-radius: 14px;
+  background: var(--color-blue-100);
+  color: var(--color-blue-700);
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom: 24px;
+  transition: background var(--transition), color var(--transition);
+}
+.service-card:hover .service-icon{ background: var(--color-blue-700); color: var(--color-white); }
+
+.service-card h3{ font-size: 20px; margin-bottom: 12px; color: var(--color-black); }
+.service-card p{ font-size:14.5px; color:#5b6472; margin-bottom: 20px; }
+.service-card .service-link{
+  font-size:13.5px; font-weight:600; color: var(--color-blue-700);
+  display:inline-flex; align-items:center; gap:6px;
+}
+.service-card .service-link svg{ transition: transform var(--transition); }
+.service-card:hover .service-link svg{ transform: translateX(4px); }
+
+/* ============================================================
+   7. GALERÍA
+   ============================================================ */
+.gallery-grid{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 190px;
+  gap: 18px;
+  margin-top: 54px;
+}
+.gallery-item{
+  position:relative;
+  border-radius: var(--radius-md);
+  overflow:hidden;
+  cursor:pointer;
+}
+.gallery-item:nth-child(1){ grid-column: span 2; grid-row: span 2; }
+.gallery-item:nth-child(4){ grid-column: span 2; }
+.gallery-item img{
+  width:100%; height:100%; object-fit:cover;
+  transition: transform 0.6s cubic-bezier(.22,1,.36,1);
+}
+.gallery-item:hover img{ transform: scale(1.08); }
+.gallery-item .overlay{
+  position:absolute; inset:0;
+  background: linear-gradient(0deg, rgba(11,37,89,0.75), transparent 55%);
+  display:flex; align-items:flex-end;
+  padding: 16px;
+  opacity:0;
+  transition: opacity var(--transition);
+}
+.gallery-item:hover .overlay{ opacity:1; }
+.gallery-item .overlay span{ color:#fff; font-size:13.5px; font-weight:600; }
+
+/* ============================================================
+   8. TESTIMONIOS
+   ============================================================ */
+.testimonials{ background: var(--color-black); color: var(--color-white); position:relative; overflow:hidden; }
+.testimonials .hero-grid{ opacity:0.06; mask-image:none; -webkit-mask-image:none; }
+.testimonials .section-desc{ color:#9aa4b5; }
+
+.testi-track-wrap{ position:relative; margin-top: 50px; }
+.testi-track{
+  display:flex;
+  gap: 26px;
+  transition: transform 0.6s cubic-bezier(.22,1,.36,1);
+}
+.testi-card{
+  flex: 0 0 100%;
+  background: #131926;
+  border: 1px solid #232b3d;
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  display:grid;
+  grid-template-columns: auto 1fr;
+  gap: 26px;
+  align-items:flex-start;
+}
+.testi-avatar{
+  width:60px; height:60px; border-radius:50%;
+  object-fit:cover;
+  border: 2px solid var(--color-blue-700);
+}
+.testi-stars{ color: var(--color-blue-500); font-size:14px; margin-bottom:12px; letter-spacing:2px; }
+.testi-card p{ font-size:16.5px; color:#d5dae3; margin-bottom:18px; }
+.testi-name{ font-weight:700; font-family:var(--font-display); }
+.testi-role{ font-size:13px; color:#8891a1; }
+
+.testi-controls{ display:flex; justify-content:center; gap:14px; margin-top:34px; }
+.testi-dot{
+  width:9px; height:9px; border-radius:50%;
+  background:#3a4457;
+  transition: background var(--transition), transform var(--transition);
+}
+.testi-dot.active{ background: var(--color-blue-500); transform: scale(1.3); }
+
+@media (min-width: 760px){
+  .testi-card{ padding:48px; }
+}
+
+/* ============================================================
+   9. FORMULARIO DE CONTACTO
+   ============================================================ */
+.contact .container{
+  display:grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 60px;
+}
+.contact-info-card{
+  background: var(--color-blue-900);
+  background-image: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.35), transparent 55%);
+  color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: 44px 36px;
+  height:fit-content;
+}
+.contact-info-card h3{ font-size:22px; margin-bottom:14px; }
+.contact-info-card p{ color:#c3d0ea; font-size:14.5px; margin-bottom: 30px; }
+.contact-item{ display:flex; gap:14px; align-items:flex-start; margin-bottom: 22px; }
+.contact-item .ci-icon{
+  width:38px; height:38px; border-radius:10px;
+  background: rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.contact-item strong{ display:block; font-size:14.5px; }
+.contact-item span{ font-size:13.5px; color:#aebde0; }
+
+.form-card{
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  box-shadow: var(--shadow-sm);
+}
+.form-row{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.field{ margin-bottom: 20px; }
+.field label{ display:block; font-size:13.5px; font-weight:600; margin-bottom:8px; color:#374151; }
+.field input, .field textarea{
+  width:100%;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-line);
+  font-family: inherit;
+  font-size: 14.5px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  background: var(--color-off-white);
+}
+.field input:focus, .field textarea:focus{
+  outline:none;
+  border-color: var(--color-blue-700);
+  box-shadow: 0 0 0 4px var(--color-blue-100);
+  background: var(--color-white);
+}
+.field textarea{ resize: vertical; min-height:120px; }
+.field .error-msg{
+  display:none;
+  font-size: 12.5px;
+  color: #dc2626;
+  margin-top:6px;
+}
+.field.invalid input, .field.invalid textarea{ border-color:#dc2626; }
+.field.invalid .error-msg{ display:block; }
+
+.form-submit{ width:100%; justify-content:center; margin-top:6px; }
+.form-success{
+  display:none;
+  align-items:center; gap:12px;
+  background: #ecfdf3; color:#067647;
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-size: 14px; font-weight:600;
+  margin-top: 16px;
+}
+.form-success.show{ display:flex; }
+
+/* ============================================================
+   10. FOOTER
+   ============================================================ */
+footer{
+  background: var(--color-black);
+  color: #b7bfcc;
+  padding-top: 80px;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr;
+  gap: 40px;
+  padding-bottom: 50px;
+  border-bottom: 1px solid #232b3d;
+}
+.footer-brand .logo{ color:#fff; margin-bottom:16px; }
+.footer-brand p{ font-size:14px; max-width: 280px; color:#8891a1; margin-bottom: 22px; }
+.social-row{ display:flex; gap:12px; }
+.social-row a{
+  width:38px; height:38px; border-radius:10px;
+  background: #171f2e;
+  display:flex; align-items:center; justify-content:center;
+  transition: background var(--transition), transform var(--transition);
+}
+.social-row a:hover{ background: var(--color-blue-700); transform: translateY(-3px); }
+
+footer h4{ color:#fff; font-size:15px; margin-bottom:20px; }
+.footer-links{ display:flex; flex-direction:column; gap:12px; }
+.footer-links a{ font-size:14px; color:#8891a1; transition: color var(--transition); }
+.footer-links a:hover{ color: var(--color-blue-500); }
+
+.footer-contact li{ display:flex; gap:10px; font-size:14px; color:#8891a1; margin-bottom:14px; }
+
+.footer-bottom{
+  display:flex; justify-content:space-between; align-items:center;
+  padding: 26px 0;
+  font-size: 13px; color:#66707f;
+  flex-wrap:wrap; gap:10px;
+}
+
+/* ============================================================
+   11. BOTÓN FLOTANTE DE WHATSAPP
+   ============================================================ */
+.whatsapp-float{
+  position:fixed;
+  bottom: 26px; right: 26px;
+  width:60px; height:60px;
+  border-radius:50%;
+  background:#25D366;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: var(--shadow-lg);
+  z-index: 900;
+  animation: floatSlow 4s ease-in-out infinite;
+  transition: transform var(--transition);
+}
+.whatsapp-float:hover{ transform: scale(1.1); }
+
+/* ============================================================
+   12. RESPONSIVE — TABLETS (≤ 1024px)
+   ============================================================ */
+@media (max-width: 1024px){
+  .hero .container{ grid-template-columns: 1fr; text-align:center; }
+  .hero p{ margin-left:auto; margin-right:auto; }
+  .hero-actions{ justify-content:center; }
+  .hero-stats{ margin: 0 auto; justify-content:center; }
+  .hero-visual{ max-width: 420px; margin: 0 auto; }
+  .blueprint-frame{ display:none; }
+
+  .about .container{ grid-template-columns: 1fr; }
+  .about-visual{ max-width: 420px; margin: 0 auto; }
+
+  .services-grid{ grid-template-columns: 1fr 1fr; }
+
+  .contact .container{ grid-template-columns: 1fr; }
+
+  .footer-grid{ grid-template-columns: 1fr 1fr; }
+}
+
+/* ============================================================
+   13. RESPONSIVE — MÓVILES (≤ 720px)
+   ============================================================ */
+@media (max-width: 720px){
+  .section{ padding: 76px 0; }
+
+  .nav-links{
+    position:fixed; top:0; right:0;
+    height:100vh; width: min(78vw, 320px);
+    background: var(--color-white);
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+    gap: 28px;
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    transition: transform var(--transition);
+    z-index:1050;
+  }
+  .nav-links.open{ transform: translateX(0); }
+  .nav-links a{ font-size:17px; }
+  .nav-cta{ display:none; }
+  .nav-toggle{ display:flex; }
+
+  .hero-stats{ flex-wrap:wrap; gap:24px; justify-content:center; }
+
+  .services-grid{ grid-template-columns: 1fr; }
+
+  .gallery-grid{ grid-template-columns: repeat(2, 1fr); grid-auto-rows:150px; }
+  .gallery-item:nth-child(1){ grid-column: span 2; grid-row: span 1; }
+  .gallery-item:nth-child(4){ grid-column: span 1; }
+
+  .testi-card{ grid-template-columns: 1fr; text-align:center; }
+  .testi-card > img{ margin: 0 auto; }
+
+  .form-row{ grid-template-columns: 1fr; }
+  .form-card{ padding: 28px 22px; }
+
+  .footer-grid{ grid-template-columns: 1fr; gap: 34px; }
+  .footer-bottom{ justify-content:center; text-align:center; }
+
+  .whatsapp-float{ width:54px; height:54px; bottom:18px; right:18px; }
+}
+
+@media (max-width: 380px){
+  .hero-stats{ gap:18px; }
+  .contact-info-card, .form-card{ padding: 26px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVEGACIÓN
+============================================================ -->
+<header class="navbar" id="navbar">
+  <div class="container">
+    <a href="#inicio" class="logo">
+      <span class="logo-mark" aria-hidden="true"></span>
+      Studio Línea
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#inicio" class="nav-link">Inicio</a>
+      <a href="#nosotros" class="nav-link">Nosotros</a>
+      <a href="#servicios" class="nav-link">Servicios</a>
+      <a href="#galeria" class="nav-link">Galería</a>
+      <a href="#testimonios" class="nav-link">Testimonios</a>
+      <a href="#contacto" class="nav-link">Contacto</a>
+    </nav>
+
+    <div class="nav-cta">
+      <a href="https://wa.me/573001234567" target="_blank" rel="noopener" class="btn btn-primary">
+        Contactar
+      </a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section class="hero" id="inicio">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="blueprint-frame" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="hero-copy reveal">
+      <span class="hero-tag"><span class="dot"></span> Estudio de arquitectura &amp; interiorismo</span>
+      <h1>Diseñamos espacios que <span>cuentan tu historia</span></h1>
+      <p>Convertimos ideas en planos y planos en espacios habitables. Un equipo multidisciplinario que acompaña tu proyecto desde el primer boceto hasta la última terminación.</p>
+
+      <div class="hero-actions">
+        <a href="https://wa.me/573001234567?text=Hola%2C%20quiero%20cotizar%20un%20proyecto" target="_blank" rel="noopener" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m0 1.67a8.2 8.2 0 0 1 5.83 2.42 8.16 8.16 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.25 8.23a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.14.82.84-3.06-.2-.32a8.16 8.16 0 0 1-1.26-4.37c0-4.55 3.7-8.24 8.26-8.24m-4.7 4.72c-.16 0-.43.06-.65.31s-.86.84-.86 2.05.88 2.38 1 2.54 1.74 2.8 4.29 3.82c2.12.85 2.55.68 3.01.64.46-.05 1.49-.61 1.7-1.2.21-.59.21-1.1.15-1.2-.06-.11-.23-.17-.48-.3s-1.49-.74-1.72-.82c-.23-.09-.4-.13-.57.13-.17.26-.65.82-.8.99-.15.17-.29.19-.55.06-.26-.12-1.08-.4-2.06-1.27-.76-.68-1.28-1.51-1.43-1.77-.15-.26-.02-.4.11-.53.12-.11.26-.29.4-.44s.17-.26.26-.43c.09-.17.04-.32-.02-.45-.06-.13-.57-1.42-.8-1.94-.2-.5-.42-.44-.57-.45z"/></svg>
+          Contactar por WhatsApp
+        </a>
+        <a href="#servicios" class="btn btn-outline">Ver servicios</a>
+      </div>
+
+      <div class="hero-stats">
+        <div><div class="stat-num">120+</div><div class="stat-label">Proyectos entregados</div></div>
+        <div><div class="stat-num">14</div><div class="stat-label">Años de experiencia</div></div>
+        <div><div class="stat-num">98%</div><div class="stat-label">Clientes satisfechos</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <img src="https://picsum.photos/id/1080/700/900" alt="Interior moderno diseñado por Studio Línea" loading="lazy">
+      <div class="hero-badge">
+        <div class="badge-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div>
+          <strong>Proyecto entregado</strong>
+          <span>Residencia Cedro Azul — 2025</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SOBRE NOSOTROS
+============================================================ -->
+<section class="section about" id="nosotros">
+  <div class="container">
+    <div class="about-visual reveal">
+      <img src="https://picsum.photos/id/1048/600/600" alt="Equipo de Studio Línea trabajando en un proyecto" loading="lazy">
+      <div class="about-years">
+        <div class="num">14+</div>
+        <div class="txt">Años<br>de trayectoria</div>
+      </div>
+    </div>
+
+    <div class="about-content reveal">
+      <span class="eyebrow">Sobre nosotros</span>
+      <h2 class="section-title">Arquitectura pensada desde el detalle</h2>
+      <p class="section-desc">
+        Somos un estudio boutique que combina diseño funcional, materiales nobles y procesos claros. Cada proyecto empieza escuchando cómo vives o cómo opera tu negocio, y termina en un espacio que responde exactamente a eso.
+      </p>
+
+      <ul class="about-list">
+        <li><span class="check">✓</span> Diseño arquitectónico y de interiores a la medida</li>
+        <li><span class="check">✓</span> Acompañamiento durante toda la obra, sin sorpresas</li>
+        <li><span class="check">✓</span> Materiales seleccionados y proveedores de confianza</li>
+        <li><span class="check">✓</span> Entregas puntuales con seguimiento semanal</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SERVICIOS
+============================================================ -->
+<section class="section section-alt" id="servicios">
+  <div class="container">
+    <span class="eyebrow reveal">Servicios</span>
+    <h2 class="section-title reveal">Todo lo que tu proyecto necesita</h2>
+    <p class="section-desc reveal">Desde la primera idea hasta la entrega final, cubrimos cada etapa del proceso de diseño y construcción.</p>
+
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 11h.01M15 11h.01M9 15h.01M15 15h.01"/></svg>
+        </div>
+        <h3>Diseño arquitectónico</h3>
+        <p>Planos, renders y desarrollo de proyectos residenciales y comerciales adaptados a tu terreno y presupuesto.</p>
+        <a href="#contacto" class="service-link">Solicitar cotización
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 15l4-6 4 3 4-8"/></svg>
+        </div>
+        <h3>Interiorismo</h3>
+        <p>Ambientación de espacios interiores: mobiliario, iluminación, paletas de color y acabados a la medida.</p>
+        <a href="#contacto" class="service-link">Solicitar cotización
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <h3>Remodelaciones</h3>
+        <p>Renovamos espacios existentes optimizando la distribución, la luz natural y el flujo de circulación.</p>
+        <a href="#contacto" class="service-link">Solicitar cotización
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     GALERÍA
+============================================================ -->
+<section class="section" id="galeria">
+  <div class="container">
+    <span class="eyebrow reveal">Galería</span>
+    <h2 class="section-title reveal">Proyectos recientes</h2>
+    <p class="section-desc reveal">Una muestra de espacios que hemos diseñado y transformado.</p>
+
+    <div class="gallery-grid">
+      <div class="gallery-item reveal">
+        <img src="https://picsum.photos/id/1060/700/700" alt="Sala de estar minimalista" loading="lazy">
+        <div class="overlay"><span>Casa Roble — Sala principal</span></div>
+      </div>
+      <div class="gallery-item reveal">
+        <img src="https://picsum.photos/id/1076/500/350" alt="Cocina moderna" loading="lazy">
+        <div class="overlay"><span>Cocina integral</span></div>
+      </div>
+      <div class="gallery-item reveal">
+        <img src="https://picsum.photos/id/1039/500/350" alt="Fachada de vivienda moderna" loading="lazy">
+        <div class="overlay"><span>Fachada Vivienda 22</span></div>
+      </div>
+      <div class="gallery-item reveal">
+        <img src="https://picsum.photos/id/1067/700/350" alt="Oficina corporativa" loading="lazy">
+        <div class="overlay"><span>Oficinas Prisma</span></div>
+      </div>
+      <div class="gallery-item reveal">
+        <img src="https://picsum.photos/id/1074/500/350" alt="Baño con acabados en piedra" loading="lazy">
+        <div class="overlay"><span>Baño en piedra natural</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TESTIMONIOS
+============================================================ -->
+<section class="section testimonials" id="testimonios">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow reveal">Testimonios</span>
+    <h2 class="section-title reveal" style="color:#fff;">Lo que dicen nuestros clientes</h2>
+    <p class="section-desc reveal">La confianza de quienes ya vivieron el proceso completo con nosotros.</p>
+
+    <div class="testi-track-wrap reveal">
+      <div class="testi-track" id="testiTrack">
+        <div class="testi-card">
+          <img class="testi-avatar" src="https://i.pravatar.cc/120?img=32" alt="Retrato de María Fernanda Ortiz" loading="lazy">
+          <div>
+            <div class="testi-stars">★★★★★</div>
+            <p>"El equipo entendió exactamente lo que queríamos para nuestra casa. El proceso fue claro desde el primer día y el resultado superó lo que imaginamos."</p>
+            <div class="testi-name">María Fernanda Ortiz</div>
+            <div class="testi-role">Propietaria, Casa Cedro Azul</div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <img class="testi-avatar" src="https://i.pravatar.cc/120?img=51" alt="Retrato de Julián Restrepo" loading="lazy">
+          <div>
+            <div class="testi-stars">★★★★★</div>
+            <p>"Remodelamos nuestras oficinas con Studio Línea y el cambio fue enorme: más luz, mejor distribución y un ambiente mucho más productivo para el equipo."</p>
+            <div class="testi-name">Julián Restrepo</div>
+            <div class="testi-role">Gerente, Oficinas Prisma</div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <img class="testi-avatar" src="https://i.pravatar.cc/120?img=47" alt="Retrato de Camila Torres" loading="lazy">
+          <div>
+            <div class="testi-stars">★★★★★</div>
+            <p>"Cumplieron los tiempos acordados y nos mantuvieron informados en cada etapa. Se nota la experiencia y el cuidado en cada detalle del diseño."</p>
+            <div class="testi-name">Camila Torres</div>
+            <div class="testi-role">Propietaria, Vivienda 22</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-controls" id="testiControls"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FORMULARIO DE CONTACTO
+============================================================ -->
+<section class="section contact" id="contacto">
+  <div class="container">
+    <div class="contact-info-card reveal">
+      <h3>Hablemos de tu proyecto</h3>
+      <p>Cuéntanos qué tienes en mente y te contactaremos en menos de 24 horas para agendar una primera reunión sin costo.</p>
+
+      <div class="contact-item">
+        <div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <div><strong>Teléfono</strong><span>+57 300 123 4567</span></div>
+      </div>
+      <div class="contact-item">
+        <div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6 12 13 2 6"/><path d="M2 6h20v12H2z"/></svg></div>
+        <div><strong>Correo</strong><span>contacto@studiolinea.com</span></div>
+      </div>
+      <div class="contact-item">
+        <div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><strong>Estudio</strong><span>Cra. 14 #85-23, Bogotá</span></div>
+      </div>
+      <div class="contact-item">
+        <div class="ci-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div><strong>Horario</strong><span>Lun - Vie, 8:00 am - 6:00 pm</span></div>
+      </div>
+    </div>
+
+    <form class="form-card reveal" id="contactForm" novalidate>
+      <div class="form-row">
+        <div class="field" id="field-nombre">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Tu nombre">
+          <span class="error-msg">Por favor ingresa tu nombre.</span>
+        </div>
+        <div class="field" id="field-telefono">
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" name="telefono" placeholder="+57 300 000 0000">
+          <span class="error-msg">Ingresa un teléfono válido.</span>
+        </div>
+      </div>
+
+      <div class="field" id="field-email">
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" placeholder="tucorreo@ejemplo.com">
+        <span class="error-msg">Ingresa un correo electrónico válido.</span>
+      </div>
+
+      <div class="field" id="field-mensaje">
+        <label for="mensaje">Cuéntanos sobre tu proyecto</label>
+        <textarea id="mensaje" name="mensaje" placeholder="Tipo de proyecto, ubicación, presupuesto estimado..."></textarea>
+        <span class="error-msg">Cuéntanos un poco sobre tu proyecto.</span>
+      </div>
+
+      <button type="submit" class="btn btn-dark form-submit">Enviar mensaje</button>
+
+      <div class="form-success" id="formSuccess">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#067647" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        ¡Mensaje enviado! Te contactaremos muy pronto.
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#inicio" class="logo">
+          <span class="logo-mark" aria-hidden="true"></span>
+          Studio Línea
+        </a>
+        <p>Estudio de arquitectura e interiorismo enfocado en crear espacios funcionales, atemporales y a la medida de cada cliente.</p>
+        <div class="social-row">
+          <a href="#" aria-label="Instagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A5.98 5.98 0 0 1 16 8Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <a href="https://wa.me/573001234567" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2"/></svg></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <div class="footer-links">
+          <a href="#nosotros">Sobre nosotros</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#galeria">Galería</a>
+          <a href="#testimonios">Testimonios</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Servicios</h4>
+        <div class="footer-links">
+          <a href="#servicios">Diseño arquitectónico</a>
+          <a href="#servicios">Interiorismo</a>
+          <a href="#servicios">Remodelaciones</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <ul class="footer-contact">
+          <li>Cra. 14 #85-23, Bogotá</li>
+          <li>+57 300 123 4567</li>
+          <li>contacto@studiolinea.com</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Studio Línea. Todos los derechos reservados.</span>
+      <span>Diseño &amp; desarrollo web</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Botón flotante de WhatsApp -->
+<a href="https://wa.me/573001234567?text=Hola%2C%20quiero%20más%20información" target="_blank" rel="noopener" class="whatsapp-float" aria-label="Contactar por WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m0 1.67a8.2 8.2 0 0 1 5.83 2.42 8.16 8.16 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.25 8.23a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.14.82.84-3.06-.2-.32a8.16 8.16 0 0 1-1.26-4.37c0-4.55 3.7-8.24 8.26-8.24m-4.7 4.72c-.16 0-.43.06-.65.31s-.86.84-.86 2.05.88 2.38 1 2.54 1.74 2.8 4.29 3.82c2.12.85 2.55.68 3.01.64.46-.05 1.49-.61 1.7-1.2.21-.59.21-1.1.15-1.2-.06-.11-.23-.17-.48-.3s-1.49-.74-1.72-.82c-.23-.09-.4-.13-.57.13-.17.26-.65.82-.8.99-.15.17-.29.19-.55.06-.26-.12-1.08-.4-2.06-1.27-.76-.68-1.28-1.51-1.43-1.77-.15-.26-.02-.4.11-.53.12-.11.26-.29.4-.44s.17-.26.26-.43c.09-.17.04-.32-.02-.45-.06-.13-.57-1.42-.8-1.94-.2-.5-.42-.44-.57-.45z"/></svg>
+</a>
+
+<script>
+/* =====================================================================
+   JAVASCRIPT
+   Organizado en módulos pequeños e independientes, cada uno con una
+   única responsabilidad, para que sea fácil de mantener y extender.
+===================================================================== */
+
+/* ---------------------------------------------------------------
+   1. NAVBAR: cambia de estilo al hacer scroll
+--------------------------------------------------------------- */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ---------------------------------------------------------------
+   2. MENÚ MÓVIL: abrir/cerrar y cerrar al elegir un enlace
+--------------------------------------------------------------- */
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+
+navToggle.addEventListener('click', () => {
+  const isOpen = navLinks.classList.toggle('open');
+  navToggle.classList.toggle('active', isOpen);
+  navToggle.setAttribute('aria-expanded', isOpen);
+});
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.classList.remove('active');
+    navToggle.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ---------------------------------------------------------------
+   3. ANIMACIONES AL HACER SCROLL (IntersectionObserver)
+   Revela suavemente cada elemento con la clase .reveal cuando
+   entra en el viewport, sin penalizar el rendimiento.
+--------------------------------------------------------------- */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ---------------------------------------------------------------
+   4. CARRUSEL DE TESTIMONIOS
+   Genera los puntos de control dinámicamente y desplaza el
+   track con transform, sin dependencias externas.
+--------------------------------------------------------------- */
+const testiTrack = document.getElementById('testiTrack');
+const testiControls = document.getElementById('testiControls');
+const testiCards = testiTrack.children.length;
+let currentTesti = 0;
+let testiTimer;
+
+// Crear los puntos (dots) según el número de testimonios
+for (let i = 0; i < testiCards; i++) {
+  const dot = document.createElement('button');
+  dot.classList.add('testi-dot');
+  dot.setAttribute('aria-label', `Ver testimonio ${i + 1}`);
+  if (i === 0) dot.classList.add('active');
+  dot.addEventListener('click', () => goToTesti(i));
+  testiControls.appendChild(dot);
+}
+
+function goToTesti(index) {
+  currentTesti = index;
+  testiTrack.style.transform = `translateX(-${index * 100}%)`;
+  [...testiControls.children].forEach((dot, i) => {
+    dot.classList.toggle('active', i === index);
+  });
+}
+
+function nextTesti() {
+  goToTesti((currentTesti + 1) % testiCards);
+}
+
+// Autoplay del carrusel, pausado al pasar el mouse
+function startTestiAutoplay() {
+  testiTimer = setInterval(nextTesti, 5500);
+}
+startTestiAutoplay();
+
+testiTrack.addEventListener('mouseenter', () => clearInterval(testiTimer));
+testiTrack.addEventListener('mouseleave', startTestiAutoplay);
+
+/* ---------------------------------------------------------------
+   5. FORMULARIO DE CONTACTO: validación y envío simulado
+--------------------------------------------------------------- */
+const contactForm = document.getElementById('contactForm');
+const formSuccess = document.getElementById('formSuccess');
+
+function setFieldState(fieldId, isValid) {
+  document.getElementById(fieldId).classList.toggle('invalid', !isValid);
+}
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function isValidPhone(value) {
+  return /^[0-9+()\s-]{7,}$/.test(value);
+}
+
+contactForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const nombre = document.getElementById('nombre').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const mensaje = document.getElementById('mensaje').value.trim();
+
+  const validations = [
+    { id: 'field-nombre', valid: nombre.length >= 2 },
+    { id: 'field-telefono', valid: isValidPhone(telefono) },
+    { id: 'field-email', valid: isValidEmail(email) },
+    { id: 'field-mensaje', valid: mensaje.length >= 10 },
+  ];
+
+  let formIsValid = true;
+  validations.forEach(v => {
+    setFieldState(v.id, v.valid);
+    if (!v.valid) formIsValid = false;
+  });
+
+  if (!formIsValid) return;
+
+  // Aquí se integraría el envío real (fetch a un backend, EmailJS, etc.)
+  // Por ahora se simula un envío exitoso:
+  formSuccess.classList.add('show');
+  contactForm.reset();
+
+  setTimeout(() => formSuccess.classList.remove('show'), 5000);
+});
+
+// Quita el estado de error apenas el usuario empieza a corregir el campo
+['nombre', 'telefono', 'email', 'mensaje'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    setFieldState(`field-${id}`, true);
+  });
+});
+</script>
+
+</body>
+</html>
